@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Actions\GenerateImageVariantsAction;
 use App\Enums\SpotlightImageSide;
 use Database\Factories\SpotlightFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -28,5 +29,14 @@ class Spotlight extends Model
             'buttons' => 'array',
             'image_side' => SpotlightImageSide::class,
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(function (Spotlight $spotlight): void {
+            if ($spotlight->isDirty('image')) {
+                (new GenerateImageVariantsAction)($spotlight->image);
+            }
+        });
     }
 }

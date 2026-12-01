@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Actions\GenerateImageVariantsAction;
 use Database\Factories\GalleryPhotoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,5 +22,14 @@ class GalleryPhoto extends Model
         return [
             'in_homepage_carousel' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(function (GalleryPhoto $galleryPhoto): void {
+            if ($galleryPhoto->isDirty('image')) {
+                (new GenerateImageVariantsAction)($galleryPhoto->image);
+            }
+        });
     }
 }
