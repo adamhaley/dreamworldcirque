@@ -24,7 +24,7 @@
     <h3>{{ $service->title }}</h3>
     @endif
     <p>{!! nl2br(e($service->card_excerpt)) !!}</p>
-    <a class="preview-link" href="{{ $service->url() }}" aria-label="Learn more">
+    <a class="preview-link" href="{{ $service->url() }}" aria-label="Learn more about {{ $service->title }}">
       <x-dynamic-component :component="'icon.'.($serviceIcons[$service->slug] ?? 'forward')" />
     </a>
   </article>
