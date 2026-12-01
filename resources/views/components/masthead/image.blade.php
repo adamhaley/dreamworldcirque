@@ -1,7 +1,10 @@
 @props(['page', 'buttonLabel' => 'Get a Quote', 'buttonHref' => '/contact/'])
+@php
+  $heroSize = $page->hero_image ? @getimagesize(\Illuminate\Support\Facades\Storage::disk('public')->path($page->hero_image)) : false;
+@endphp
 <header class="image-masthead">
   @if ($page->hero_image)
-  <img class="masthead-image" src="/storage/{{ $page->hero_image }}" alt="" aria-hidden="true" />
+  <img class="masthead-image" src="/storage/{{ $page->hero_image }}" alt="" aria-hidden="true" fetchpriority="high"@if ($heroSize) width="{{ $heroSize[0] }}" height="{{ $heroSize[1] }}"@endif />
   @endif
   <div class="masthead-image-overlay"></div>
   <div class="container">
