@@ -1,4 +1,5 @@
-<div class="chat-widget">
+@php($siteSettings = \App\Models\SiteSetting::current())
+<div class="chat-widget"@if (filled($siteSettings->phone)) data-contact-phone="{{ $siteSettings->phone }}"@endif @if (filled($siteSettings->contact_email)) data-contact-email="{{ $siteSettings->contact_email }}"@endif>
       <script type="application/json" class="chat-faq-data">{!! \Illuminate\Support\Js::encode($chatFaqs) !!}</script>
       <div class="chat-container">
         <button class="chat-close-button" type="button" aria-label="Close chat"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>

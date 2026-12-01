@@ -3,6 +3,7 @@
 namespace Tests\Views;
 
 use App\Models\FaqItem;
+use App\Models\SiteSetting;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -31,5 +32,21 @@ class ChatWidgetTest extends TestCase
     public function it_renders_without_any_faqs(): void
     {
         $this->blade('<x-chat-widget />')->assertSee('class="chat-faq-data">[]</script>', false);
+    }
+
+    #[Test]
+    public function it_exposes_contact_details_only_when_set(): void
+    {
+        SiteSetting::current()->update(['phone' => '555-0100', 'contact_email' => 'hello@example.com']);
+
+        $this->blade('<x-chat-widget />')
+            ->assertSee('data-contact-phone="555-0100"', false)
+            ->assertSee('data-contact-email="hello@example.com"', false);
+
+        SiteSetting::current()->update(['phone' => null, 'contact_email' => null]);
+
+        $this->blade('<x-chat-widget />')
+            ->assertDontSee('data-contact-phone', false)
+            ->assertDontSee('data-contact-email', false);
     }
 }
