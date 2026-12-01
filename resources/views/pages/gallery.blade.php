@@ -31,7 +31,7 @@
                 @foreach ($photos as $photo)
                 <div @class(['carousel-item', 'active' => $loop->first]) data-caption="{{ $photo->title }}{{ $photo->caption ? ' — '.$photo->caption : '' }}">
                   <figure class="gallery-modal-figure">
-                    <img src="/storage/{{ $photo->image }}" alt="{{ $photo->alt }}" />
+                    <img src="/storage/{{ $photo->image }}" alt="{{ $photo->alt }}" loading="lazy" />
                   </figure>
                 </div>
                 @endforeach
