@@ -6,6 +6,8 @@ use App\Enums\FaqMatchOutcome;
 use App\Http\Controllers\Chat\AskChatQuestionController;
 use App\Models\ChatQuery;
 use App\Models\FaqItem;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -70,16 +72,8 @@ class AskChatQuestionControllerTest extends TestCase
     #[Test]
     public function it_answers_directly_when_only_one_faq_qualifies(): void
     {
-        $content = require database_path('seeders/data/content.php');
-        $keywords = require database_path('seeders/data/faq-keywords.php');
-
-        foreach ($content['faq'] as $index => $item) {
-            FaqItem::factory()->create([
-                ...$item,
-                'keywords' => $keywords[$item['question']] ?? null,
-                'sort_order' => $index,
-            ]);
-        }
+        $snapshot = json_decode(File::get(database_path('seeders/content/snapshot.json')), true, flags: JSON_THROW_ON_ERROR);
+        DB::table('faq_items')->insert($snapshot['faq_items']);
 
         $faq = FaqItem::query()
             ->where('question', 'Do you provide aerial rigging and specialty performance equipment?')
