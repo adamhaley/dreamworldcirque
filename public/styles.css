@@ -1893,6 +1893,7 @@ body.modal-open {
   min-height: max(26rem, 70vh);
   padding: calc(var(--section-space) * 1.5) 0 var(--section-space);
   color: #fff;
+  background-color: #1a1a1a;
 }
 
 .image-masthead .container {
