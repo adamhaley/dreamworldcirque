@@ -7,7 +7,7 @@
         <a class="carousel-slide-link" href="/gallery/" aria-label="View full gallery">
           <figure class="carousel-slide">
             <figure class="carousel-media">
-              <img src="/storage/{{ $photo->image }}" alt="{{ $photo->alt }}" />
+              <img src="/storage/{{ $photo->image }}" alt="{{ $photo->alt }}"@unless ($loop->first) loading="lazy"@endunless />
             </figure>
             @if ($photo->caption)
             <div class="codette-carousel-caption">
