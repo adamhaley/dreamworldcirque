@@ -131,6 +131,18 @@ img {
   display: block;
 }
 
+h1,
+h2,
+h3,
+.section-title,
+.display-title {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 a {
   color: inherit;
 }
@@ -412,7 +424,6 @@ a {
 .footer-tagline {
   margin: 0.1rem 0 0;
   color: var(--color-muted);
-  opacity: 0.7;
   font-size: 0.85rem;
 }
 
@@ -1650,6 +1661,11 @@ body.modal-open {
   border-color: var(--color-accent);
 }
 
+.contact-form-input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 .contact-form-textarea {
   resize: vertical;
 }
@@ -2199,6 +2215,11 @@ body:has(.image-masthead) .scroll-down-link:hover path {
   box-shadow: 0 0 10px var(--color-accent);
 }
 
+.chat-input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 .chat-input::placeholder {
   color: color-mix(in srgb, var(--color-text) 50%, transparent);
 }
@@ -2436,6 +2457,11 @@ a.chat-option {
 .chat-lead-field:focus {
   outline: none;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+
+.chat-lead-field:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 /* Off-screen rather than display:none -- a hidden-but-present field is a
