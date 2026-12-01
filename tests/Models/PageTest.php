@@ -2,10 +2,14 @@
 
 namespace Tests\Models;
 
+use App\Actions\GenerateImageVariantsAction;
 use App\Enums\PageTemplate;
 use App\Models\Page;
+use Generator;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -120,5 +124,35 @@ class PageTest extends TestCase
         $page = Page::factory()->create(['hero_image' => null, 'card_image' => null]);
 
         $this->assertNull($page->resolvedCardImage());
+    }
+
+    public static function imageColumnProvider(): Generator
+    {
+        yield 'hero image' => ['hero_image'];
+        yield 'circle image' => ['circle_image'];
+        yield 'card image' => ['card_image'];
+    }
+
+    #[Test]
+    #[DataProvider('imageColumnProvider')]
+    public function it_generates_webp_variants_when_an_image_column_is_set_on_save(string $column): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->putFileAs('pages', UploadedFile::fake()->image('photo.jpg', 1200, 800), 'photo.jpg');
+
+        Page::factory()->create(['hero_image' => null, 'circle_image' => null, 'card_image' => null, $column => 'pages/photo.jpg']);
+
+        Storage::disk('public')->assertExists(GenerateImageVariantsAction::variantPathFor('pages/photo.jpg', 1000));
+    }
+
+    #[Test]
+    public function it_does_not_generate_webp_variants_for_the_og_image(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->putFileAs('pages', UploadedFile::fake()->image('og.jpg', 1200, 630), 'og.jpg');
+
+        Page::factory()->create(['og_image' => 'pages/og.jpg']);
+
+        Storage::disk('public')->assertMissing(GenerateImageVariantsAction::variantPathFor('pages/og.jpg', 1000));
     }
 }

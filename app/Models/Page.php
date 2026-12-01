@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Actions\GenerateImageVariantsAction;
 use App\Actions\GenerateOgImageAction;
 use App\Enums\PageTemplate;
 use Database\Factories\PageFactory;
@@ -59,6 +60,12 @@ class Page extends Model
             // still reflects pre-sync state correctly for both create and update.
             if ($page->isDirty(['hero_image', 'hero_heading', 'hero_subheading', 'og_cta', 'cta_heading', 'title'])) {
                 (new GenerateOgImageAction)($page);
+            }
+
+            foreach (['hero_image', 'circle_image', 'card_image'] as $column) {
+                if ($page->isDirty($column)) {
+                    (new GenerateImageVariantsAction)($page->{$column});
+                }
             }
         });
     }
