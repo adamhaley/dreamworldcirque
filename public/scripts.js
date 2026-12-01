@@ -546,7 +546,11 @@
         .then(function (result) {
           if (!result.ok) {
             const firstError = result.data.errors && Object.values(result.data.errors)[0];
-            errorEl.textContent = (firstError && firstError[0]) || 'Something went wrong — please try again.';
+            if (firstError && firstError[0]) {
+              errorEl.textContent = firstError[0];
+            } else {
+              setChatFailureMessage(errorEl);
+            }
             errorEl.hidden = false;
             submitButton.disabled = false;
             return;
@@ -556,7 +560,7 @@
           addMessage(result.data.message, false);
         })
         .catch(function () {
-          errorEl.textContent = 'Something went wrong — please try again.';
+          setChatFailureMessage(errorEl);
           errorEl.hidden = false;
           submitButton.disabled = false;
         });
@@ -564,6 +568,27 @@
 
     messages.appendChild(form);
     messages.scrollTop = messages.scrollHeight;
+  }
+
+  function setChatFailureMessage(el) {
+    const phone = root.dataset.contactPhone;
+    const email = root.dataset.contactEmail;
+    el.textContent = 'Something went wrong — please try again';
+    if (phone) {
+      el.appendChild(document.createTextNode(', or call '));
+      const tel = document.createElement('a');
+      tel.href = 'tel:' + phone.replace(/[^+\d]/g, '');
+      tel.textContent = phone;
+      el.appendChild(tel);
+    }
+    if (email) {
+      el.appendChild(document.createTextNode(phone ? ' / email ' : ', or email '));
+      const mail = document.createElement('a');
+      mail.href = 'mailto:' + email;
+      mail.textContent = email;
+      el.appendChild(mail);
+    }
+    el.appendChild(document.createTextNode('.'));
   }
 
   function renderFallback(question) {
@@ -830,7 +855,40 @@
     const statusEl = form.querySelector('.contact-form-status');
     const errorEls = form.querySelectorAll('.contact-form-error');
 
+    const defaultLabel = submitButton.textContent;
+
+    function showFailure() {
+      const phone = form.dataset.contactPhone;
+      const email = form.dataset.contactEmail;
+      statusEl.textContent = 'Something went wrong - please try again';
+      if (phone) {
+        statusEl.appendChild(document.createTextNode(', or call '));
+        const tel = document.createElement('a');
+        tel.href = 'tel:' + phone.replace(/[^+\d]/g, '');
+        tel.textContent = phone;
+        statusEl.appendChild(tel);
+      }
+      if (email) {
+        statusEl.appendChild(document.createTextNode(phone ? ' / email ' : ', or email '));
+        const mail = document.createElement('a');
+        mail.href = 'mailto:' + email;
+        mail.textContent = email;
+        statusEl.appendChild(mail);
+      }
+      statusEl.appendChild(document.createTextNode('.'));
+      statusEl.hidden = false;
+    }
+
+    function finishFailed() {
+      submitButton.disabled = false;
+      submitButton.textContent = defaultLabel;
+      form.removeAttribute('aria-busy');
+    }
+
     function clearErrors() {
+      form.querySelectorAll('[aria-invalid]').forEach(function (el) {
+        el.removeAttribute('aria-invalid');
+      });
       errorEls.forEach(function (el) {
         el.hidden = true;
         el.textContent = '';
@@ -844,6 +902,10 @@
         if (el) {
           el.textContent = errors[field][0];
           el.hidden = false;
+          const input = form.elements[field];
+          if (input && input.setAttribute) {
+            input.setAttribute('aria-invalid', 'true');
+          }
         }
       });
     }
@@ -852,6 +914,8 @@
       event.preventDefault();
       clearErrors();
       submitButton.disabled = true;
+      submitButton.textContent = 'Sending…';
+      form.setAttribute('aria-busy', 'true');
 
       const interests = Array.from(form.querySelectorAll('input[name="interests[]"]:checked')).map(function (checkbox) {
         return checkbox.value;
@@ -882,14 +946,13 @@
         .then(function (result) {
           if (result.status === 422) {
             showFieldErrors(result.data.errors || {});
-            submitButton.disabled = false;
+            finishFailed();
             return;
           }
 
           if (!result.ok) {
-            statusEl.textContent = 'Something went wrong - please try again.';
-            statusEl.hidden = false;
-            submitButton.disabled = false;
+            showFailure();
+            finishFailed();
             return;
           }
 
@@ -899,14 +962,15 @@
           // above them.
           statusEl.textContent = result.data.message;
           statusEl.hidden = false;
+          submitButton.textContent = defaultLabel;
+          form.removeAttribute('aria-busy');
           Array.from(form.elements).forEach(function (element) {
             element.disabled = true;
           });
         })
         .catch(function () {
-          statusEl.textContent = 'Something went wrong - please try again.';
-          statusEl.hidden = false;
-          submitButton.disabled = false;
+          showFailure();
+          finishFailed();
         });
     });
   });
