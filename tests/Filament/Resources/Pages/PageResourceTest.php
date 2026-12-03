@@ -117,4 +117,14 @@ class PageResourceTest extends TestCase
             ->call('create')
             ->assertHasFormErrors(['template']);
     }
+
+    #[Test]
+    public function it_shows_the_page_url_in_global_search_results(): void
+    {
+        $parent = Page::factory()->create();
+        $page = Page::factory()->create(['parent_id' => $parent->id]);
+
+        $this->assertSame(['URL' => $page->url()], PageResource::getGlobalSearchResultDetails($page));
+        $this->assertStringContainsString($parent->slug, $page->url());
+    }
 }
