@@ -37,6 +37,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(Login::class)
+            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->brandName('Dream World Cirque')
             ->brandLogo(asset('assets/img/logo.png'))
             ->darkModeBrandLogo(asset('assets/img/logo-white.png'))

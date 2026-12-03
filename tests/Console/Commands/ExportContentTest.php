@@ -9,6 +9,7 @@ use App\Models\Prospect;
 use App\Models\Quote;
 use App\Models\User;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -61,6 +62,7 @@ class ExportContentTest extends TestCase
     #[Test]
     public function it_exports_only_the_public_content_tables(): void
     {
+        Queue::fake();
         User::factory()->create();
         Prospect::factory()->create();
 
