@@ -15,6 +15,7 @@ enum PageTemplate: string implements HasLabel
     case Faq = 'faq';
     case Gallery = 'gallery';
     case Home = 'home';
+    case News = 'news';
     case Service = 'service';
     case ServicesIndex = 'services_index';
     case Standard = 'standard';

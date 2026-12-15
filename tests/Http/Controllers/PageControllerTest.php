@@ -6,6 +6,7 @@ use App\Enums\PageTemplate;
 use App\Http\Controllers\PageController;
 use App\Models\FaqItem;
 use App\Models\GalleryPhoto;
+use App\Models\NewsPost;
 use App\Models\Page;
 use App\Models\Quote;
 use App\Models\SiteSetting;
@@ -28,6 +29,7 @@ class PageControllerTest extends TestCase
         yield 'services index' => [PageTemplate::ServicesIndex];
         yield 'gallery' => [PageTemplate::Gallery];
         yield 'faq' => [PageTemplate::Faq];
+        yield 'news' => [PageTemplate::News];
         yield 'contact' => [PageTemplate::Contact];
     }
 
@@ -151,6 +153,7 @@ class PageControllerTest extends TestCase
         yield 'services index' => [PageTemplate::ServicesIndex];
         yield 'gallery' => [PageTemplate::Gallery];
         yield 'faq' => [PageTemplate::Faq];
+        yield 'news' => [PageTemplate::News];
     }
 
     #[Test]
@@ -453,5 +456,53 @@ class PageControllerTest extends TestCase
         $response = $this->get('/');
 
         $response->assertSee('<link rel="icon" href="/favicon-48.png?v=9500a6"', escape: false);
+    }
+
+    #[Test]
+    public function it_lists_published_news_posts_newest_first(): void
+    {
+        Page::factory()->template(PageTemplate::News)->create(['slug' => 'news']);
+        NewsPost::factory()->create(['title' => 'Older post', 'body' => 'Plain **bold** text', 'published_at' => '2026-01-05 10:00:00']);
+        NewsPost::factory()->create(['title' => 'Newer post', 'body' => 'Hello', 'published_at' => '2026-03-09 10:00:00']);
+
+        $this->get('/news/')
+            ->assertOk()
+            ->assertSeeInOrder(['Newer post', 'March 9, 2026', 'Older post', 'January 5, 2026'])
+            ->assertSee('<strong>bold</strong>', escape: false);
+    }
+
+    #[Test]
+    public function it_hides_draft_and_future_news_posts(): void
+    {
+        Page::factory()->template(PageTemplate::News)->create(['slug' => 'news']);
+        NewsPost::factory()->draft()->create(['title' => 'Secret draft']);
+        NewsPost::factory()->create(['title' => 'Coming soon', 'published_at' => now()->addWeek()]);
+
+        $this->get('/news/')
+            ->assertOk()
+            ->assertDontSee('Secret draft')
+            ->assertDontSee('Coming soon');
+    }
+
+    #[Test]
+    public function it_renders_news_post_images(): void
+    {
+        Page::factory()->template(PageTemplate::News)->create(['slug' => 'news']);
+        NewsPost::factory()->create(['images' => ['news/one.jpg', 'news/two.jpg']]);
+
+        $this->get('/news/')
+            ->assertOk()
+            ->assertSee(Storage::disk('public')->url('news/one.jpg'), escape: false)
+            ->assertSee(Storage::disk('public')->url('news/two.jpg'), escape: false);
+    }
+
+    #[Test]
+    public function it_shows_an_empty_state_when_there_are_no_news_posts(): void
+    {
+        Page::factory()->template(PageTemplate::News)->create(['slug' => 'news']);
+
+        $this->get('/news/')
+            ->assertOk()
+            ->assertSee('No news yet. Check back soon.');
     }
 }
