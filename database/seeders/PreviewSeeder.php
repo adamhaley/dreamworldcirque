@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\ProspectClassification;
 use App\Enums\ProspectStatus;
 use App\Models\NewsPost;
+use App\Models\Page;
 use App\Models\Prospect;
 use Illuminate\Database\Seeder;
 
@@ -25,6 +26,12 @@ class PreviewSeeder extends Seeder
         foreach ($this->newsPosts() as $post) {
             NewsPost::query()->updateOrCreate(['title' => $post['title']], $post);
         }
+
+        Page::query()
+            ->where('path', 'latest-news')
+            ->whereNull('parent_id')
+            ->get()
+            ->each(fn (Page $page): bool => $page->update(['is_published' => true]));
     }
 
     /**

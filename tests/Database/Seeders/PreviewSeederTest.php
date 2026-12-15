@@ -4,6 +4,7 @@ namespace Tests\Database\Seeders;
 
 use App\Enums\ProspectStatus;
 use App\Models\NewsPost;
+use App\Models\Page;
 use App\Models\Prospect;
 use Database\Seeders\PreviewSeeder;
 use Illuminate\Support\Facades\Mail;
@@ -123,6 +124,27 @@ class PreviewSeederTest extends TestCase
         $this->assertSame($firstNewsCount, NewsPost::query()->count());
         $this->assertSame($firstCount, Prospect::query()->count());
         $this->assertSame($firstCount, Prospect::query()->distinct()->count('email'));
+    }
+
+    #[Test]
+    public function it_publishes_the_latest_news_page_in_the_preview_environment(): void
+    {
+        $page = Page::factory()->unpublished()->create(['slug' => 'latest-news']);
+        $this->usePreviewEnvironment();
+
+        $this->seed(PreviewSeeder::class);
+
+        $this->assertTrue($page->refresh()->is_published);
+    }
+
+    #[Test]
+    public function it_leaves_the_latest_news_page_unpublished_outside_the_preview_environment(): void
+    {
+        $page = Page::factory()->unpublished()->create(['slug' => 'latest-news']);
+
+        $this->seed(PreviewSeeder::class);
+
+        $this->assertFalse($page->refresh()->is_published);
     }
 
     private function usePreviewEnvironment(): void
