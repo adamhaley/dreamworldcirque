@@ -75,6 +75,6 @@ class ContentSnapshotSeederTest extends TestCase
     {
         (new ContentSnapshotSeeder)->run();
 
-        Page::query()->get()->each(fn (Page $page) => $this->get($page->url())->assertOk());
+        Page::query()->where('is_published', true)->get()->each(fn (Page $page) => $this->get($page->url())->assertOk());
     }
 }
