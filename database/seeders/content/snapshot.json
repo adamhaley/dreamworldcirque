@@ -532,7 +532,7 @@
             "path": "latest-news",
             "template": "news",
             "sort_order": 1,
-            "is_published": 1,
+            "is_published": 0,
             "show_in_nav": 1,
             "nav_anchor": null,
             "meta_title": "Latest News | Dream World Cirque",

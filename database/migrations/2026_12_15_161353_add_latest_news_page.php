@@ -38,7 +38,7 @@ return new class extends Migration
                 'path' => 'latest-news',
                 'template' => 'news',
                 'sort_order' => $position,
-                'is_published' => true,
+                'is_published' => false,
                 'show_in_nav' => true,
                 'nav_anchor' => null,
                 'meta_title' => 'Latest News | Dream World Cirque',
