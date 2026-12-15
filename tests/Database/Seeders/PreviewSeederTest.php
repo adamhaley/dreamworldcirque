@@ -3,6 +3,7 @@
 namespace Tests\Database\Seeders;
 
 use App\Enums\ProspectStatus;
+use App\Models\NewsPost;
 use App\Models\Prospect;
 use Database\Seeders\PreviewSeeder;
 use Illuminate\Support\Facades\Mail;
@@ -92,6 +93,21 @@ class PreviewSeederTest extends TestCase
         $this->seed(PreviewSeeder::class);
 
         $this->assertSame(0, Prospect::query()->count());
+        $this->assertSame(0, NewsPost::query()->count());
+    }
+
+    #[Test]
+    public function it_creates_sample_news_posts_in_the_preview_environment(): void
+    {
+        $this->usePreviewEnvironment();
+
+        $this->seed(PreviewSeeder::class);
+
+        $this->assertSame(4, NewsPost::query()->count());
+        $this->assertSame(3, NewsPost::query()->whereNotNull('published_at')->count());
+        foreach (NewsPost::query()->get() as $post) {
+            $this->assertLessThanOrEqual(5, count($post->images ?? []));
+        }
     }
 
     #[Test]
@@ -101,8 +117,10 @@ class PreviewSeederTest extends TestCase
 
         $this->seed(PreviewSeeder::class);
         $firstCount = Prospect::query()->count();
+        $firstNewsCount = NewsPost::query()->count();
         $this->seed(PreviewSeeder::class);
 
+        $this->assertSame($firstNewsCount, NewsPost::query()->count());
         $this->assertSame($firstCount, Prospect::query()->count());
         $this->assertSame($firstCount, Prospect::query()->distinct()->count('email'));
     }

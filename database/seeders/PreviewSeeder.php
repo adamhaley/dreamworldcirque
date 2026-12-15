@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\ProspectClassification;
 use App\Enums\ProspectStatus;
+use App\Models\NewsPost;
 use App\Models\Prospect;
 use Illuminate\Database\Seeder;
 
@@ -20,6 +21,53 @@ class PreviewSeeder extends Seeder
                 Prospect::query()->updateOrCreate(['email' => $lead['email']], $lead);
             }
         });
+
+        foreach ($this->newsPosts() as $post) {
+            NewsPost::query()->updateOrCreate(['title' => $post['title']], $post);
+        }
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function newsPosts(): array
+    {
+        return [
+            [
+                'title' => 'Neon Noire takes over the Wiltern',
+                'body' => "We are thrilled to share that **Neon Noire** lit up the Wiltern last weekend, and what a night it was.\n\nOur aerialists, hoop artists and contortionists poured everything into a glowing, moody spectacle. The crowd's energy carried us from the first note to the final bow.\n\nA few highlights from the evening:\n\n- Duo silks in deep crimson\n- LED hoops that painted the whole room\n- A group finale we have been rehearsing for months\n\nThank you to everyone who came out. Want us at your next event? [Get in touch](/contact) and let's dream something up together.",
+                'published_at' => now()->subDays(3),
+                'images' => [
+                    'gallery/DWC_Neon_Noire_Group.jpg',
+                    'gallery/DWC_Vegas_LED_Hoops.jpg',
+                    'gallery/DWC_Duo_Silks_Red.jpg',
+                ],
+            ],
+            [
+                'title' => 'Behind the scenes: rigging the Gatsby moon',
+                'body' => "Ever wondered how our **Great Gatsby moon** floats so effortlessly above the party? It takes a lot of careful work.\n\nOur riggers arrive hours early to inspect every point, shackle and line. Safety always comes first, and every piece of hardware is checked twice.\n\nOnce the moon is up, our aerialist climbs into a world of gold and glitter. The audience sees magic; we see a well-rehearsed team effort.",
+                'published_at' => now()->subDays(12),
+                'images' => ['gallery/DWC_Great_Gatsby_Aerial_Moon_1.jpg'],
+            ],
+            [
+                'title' => 'Now booking spring weddings',
+                'body' => "Spring is almost here, and we are now **booking weddings** for the season!\n\nImagine aerialists floating above your cocktail hour, or a contortionist wowing guests as they arrive. We tailor every performance to your venue and your story.\n\nWhat we can bring to your day:\n\n- Aerial silks and hoop duos\n- Contortion and fire acts\n- Roaming performers and costumed characters\n\nDates fill up fast, so [reach out today](/contact) and we will start planning with you.",
+                'published_at' => now()->subDays(30),
+                'images' => [
+                    'gallery/DreamWorldCirque_Aerialists_Duo_Silks.jpg',
+                    'gallery/DWC_AFN_Contortion.jpg',
+                    'gallery/01M3CEDPXE2CAYV0FH37RR5F5V.jpg',
+                    'gallery/01M3CEGHYH17B8Q2Q6R79FVSNB.jpg',
+                    'gallery/01M3CEKCZGDX8G62YWYKYSZNS8.jpg',
+                ],
+            ],
+            [
+                'title' => 'Holiday party season recap',
+                'body' => "What a **busy and joyful** holiday season! We performed at parties big and small, and loved every one.\n\nThis draft recap will be published soon with photos and highlights from our favorite nights.",
+                'published_at' => null,
+                'images' => null,
+            ],
+        ];
     }
 
     /**
