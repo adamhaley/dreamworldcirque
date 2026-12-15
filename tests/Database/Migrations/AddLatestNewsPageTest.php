@@ -41,11 +41,28 @@ class AddLatestNewsPageTest extends TestCase
 
         $news = Page::query()->where('path', 'latest-news')->firstOrFail();
         $this->assertSame(PageTemplate::News, $news->template);
-        $this->assertTrue($news->is_published);
+        $this->assertFalse($news->is_published);
         $this->assertTrue($news->show_in_nav);
         $this->assertSame(1, $news->sort_order);
         $this->assertSame(2, $services->fresh()->sort_order);
         $this->assertSame(3, $contact->fresh()->sort_order);
+    }
+
+    #[Test]
+    public function publishing_the_page_is_the_only_step_needed_to_show_it_and_its_nav_link(): void
+    {
+        $this->topLevel('about', 0);
+        $this->topLevel('services', 1);
+
+        $this->runMigration();
+
+        $this->get('/about/')->assertOk()->assertDontSee('href="/latest-news/"', false);
+        $this->get('/latest-news/')->assertNotFound();
+
+        Page::query()->where('path', 'latest-news')->update(['is_published' => true]);
+
+        $this->get('/about/')->assertOk()->assertSee('href="/latest-news/"', false);
+        $this->get('/latest-news/')->assertOk();
     }
 
     #[Test]
@@ -82,6 +99,6 @@ class AddLatestNewsPageTest extends TestCase
 
         $news = Page::query()->where('slug', 'latest-news')->firstOrFail();
         $this->assertSame(PageTemplate::News, $news->template);
-        $this->assertTrue($news->is_published);
+        $this->assertFalse($news->is_published);
     }
 }
