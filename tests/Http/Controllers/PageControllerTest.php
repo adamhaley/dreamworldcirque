@@ -28,6 +28,7 @@ class PageControllerTest extends TestCase
         yield 'services index' => [PageTemplate::ServicesIndex];
         yield 'gallery' => [PageTemplate::Gallery];
         yield 'faq' => [PageTemplate::Faq];
+        yield 'news' => [PageTemplate::News];
         yield 'contact' => [PageTemplate::Contact];
     }
 
@@ -151,6 +152,7 @@ class PageControllerTest extends TestCase
         yield 'services index' => [PageTemplate::ServicesIndex];
         yield 'gallery' => [PageTemplate::Gallery];
         yield 'faq' => [PageTemplate::Faq];
+        yield 'news' => [PageTemplate::News];
     }
 
     #[Test]

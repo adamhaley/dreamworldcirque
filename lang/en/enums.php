@@ -17,6 +17,7 @@ return [
         'faq' => 'FAQ',
         'gallery' => 'Gallery',
         'home' => 'Home',
+        'news' => 'Latest news',
         'service' => 'Service',
         'services_index' => 'Services index',
         'standard' => 'Standard',
