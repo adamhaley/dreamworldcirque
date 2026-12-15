@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\PageTemplate;
 use App\Models\FaqItem;
 use App\Models\GalleryPhoto;
+use App\Models\NewsPost;
 use App\Models\Page;
 use App\Models\Quote;
 use App\Models\Spotlight;
@@ -61,6 +62,9 @@ class PageController extends Controller
             ],
             PageTemplate::Faq => [
                 'faqItems' => FaqItem::query()->orderBy('sort_order')->get(),
+            ],
+            PageTemplate::News => [
+                'newsPosts' => NewsPost::query()->published()->paginate(10),
             ],
             default => [],
         };
