@@ -12,6 +12,7 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -35,6 +36,10 @@ class NewsPostResource extends Resource
                 ->label('Publish date')
                 ->helperText('Leave empty to keep this post as a draft.'),
             MarkdownEditor::make('body'),
+            Toggle::make('open_links_in_new_tab')
+                ->label('Open links in a new tab')
+                ->helperText('When on, every link in the body opens in a new browser tab.')
+                ->default(false),
             FileUpload::make('images')
                 ->image()
                 ->multiple()

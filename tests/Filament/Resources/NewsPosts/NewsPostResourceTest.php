@@ -41,6 +41,21 @@ class NewsPostResourceTest extends TestCase
     }
 
     #[Test]
+    public function it_creates_a_post_that_opens_links_in_a_new_tab(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(ManageNewsPosts::class)
+            ->callAction(TestAction::make('create')->table(), data: [
+                'title' => 'Links in new tab',
+                'open_links_in_new_tab' => true,
+            ])
+            ->assertHasNoActionErrors();
+
+        $this->assertDatabaseHas(NewsPost::class, ['title' => 'Links in new tab', 'open_links_in_new_tab' => true]);
+    }
+
+    #[Test]
     public function it_rejects_more_than_five_images(): void
     {
         $this->actingAs(User::factory()->create());
