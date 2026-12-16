@@ -112,6 +112,18 @@ class PreviewSeederTest extends TestCase
     }
 
     #[Test]
+    public function it_seeds_a_news_post_whose_links_open_in_a_new_tab(): void
+    {
+        $this->usePreviewEnvironment();
+
+        $this->seed(PreviewSeeder::class);
+
+        $post = NewsPost::query()->where('title', 'Now booking spring weddings')->firstOrFail();
+        $this->assertTrue($post->open_links_in_new_tab);
+        $this->assertStringContainsString('target="_blank"', $post->bodyHtml());
+    }
+
+    #[Test]
     public function it_is_idempotent_when_run_twice(): void
     {
         $this->usePreviewEnvironment();
