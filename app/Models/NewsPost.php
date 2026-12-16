@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Markdown\OpenLinksInNewTabExtension;
 use Database\Factories\NewsPostFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,7 +13,7 @@ use Illuminate\Support\Str;
 /**
  * @property list<string>|null $images
  */
-#[Fillable(['title', 'body', 'images', 'published_at'])]
+#[Fillable(['title', 'body', 'open_links_in_new_tab', 'images', 'published_at'])]
 class NewsPost extends Model
 {
     /** @use HasFactory<NewsPostFactory> */
@@ -25,6 +26,7 @@ class NewsPost extends Model
     {
         return [
             'images' => 'array',
+            'open_links_in_new_tab' => 'boolean',
             'published_at' => 'datetime',
         ];
     }
@@ -42,6 +44,8 @@ class NewsPost extends Model
 
     public function bodyHtml(): string
     {
-        return (string) Str::markdown($this->body ?? '', ['html_input' => 'escape', 'allow_unsafe_links' => false]);
+        $extensions = $this->open_links_in_new_tab ? [new OpenLinksInNewTabExtension] : [];
+
+        return (string) Str::markdown($this->body ?? '', ['html_input' => 'escape', 'allow_unsafe_links' => false], $extensions);
     }
 }
