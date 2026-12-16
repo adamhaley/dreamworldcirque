@@ -38,4 +38,37 @@ class NewsPostTest extends TestCase
 
         $this->assertStringNotContainsString('<script>', $post->bodyHtml());
     }
+
+    #[Test]
+    public function it_opens_all_links_in_new_tab_when_enabled(): void
+    {
+        $post = NewsPost::factory()->opensLinksInNewTab()->make([
+            'body' => '[Contact](/contact) and [Site](https://example.com)',
+        ]);
+
+        $html = $post->bodyHtml();
+
+        $this->assertSame(2, substr_count($html, 'target="_blank"'));
+        $this->assertSame(2, substr_count($html, 'rel="noopener noreferrer"'));
+        $this->assertStringContainsString('href="/contact"', $html);
+        $this->assertStringContainsString('href="https://example.com"', $html);
+    }
+
+    #[Test]
+    public function it_leaves_links_alone_when_disabled(): void
+    {
+        $post = NewsPost::factory()->make([
+            'body' => '[Contact](/contact) and [Site](https://example.com)',
+        ]);
+
+        $this->assertStringNotContainsString('target=', $post->bodyHtml());
+    }
+
+    #[Test]
+    public function it_still_escapes_raw_html_when_links_open_in_new_tab(): void
+    {
+        $post = NewsPost::factory()->opensLinksInNewTab()->make(['body' => '<script>alert(1)</script>']);
+
+        $this->assertStringNotContainsString('<script>', $post->bodyHtml());
+    }
 }
