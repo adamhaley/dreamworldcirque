@@ -21,14 +21,18 @@
             <h3 class="news-post-title">{{ $post->title }}</h3>
             <time class="news-post-date" datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->format('F j, Y') }}</time>
           </header>
-          @if (! empty($post->images))
-          <div class="news-post-images" data-count="{{ min(count($post->images), 5) }}">
-            @foreach (array_slice($post->images, 0, 5) as $image)
+          @php($images = array_slice($post->images ?? [], 0, 5))
+          @if (filled($images))
+          <img class="news-post-lead" src="{{ Storage::disk('public')->url($images[0]) }}" alt="{{ $post->title }}" loading="lazy">
+          @endif
+          <div class="news-post-body">{!! $post->bodyHtml() !!}</div>
+          @if (count($images) > 1)
+          <div class="news-post-strip" data-count="{{ count($images) - 1 }}">
+            @foreach (array_slice($images, 1) as $image)
             <img src="{{ Storage::disk('public')->url($image) }}" alt="{{ $post->title }}" loading="lazy">
             @endforeach
           </div>
           @endif
-          <div class="news-post-body">{!! $post->bodyHtml() !!}</div>
         </article>
         @empty
         <p class="news-empty">No news yet. Check back soon.</p>

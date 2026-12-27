@@ -497,6 +497,25 @@ class PageControllerTest extends TestCase
     }
 
     #[Test]
+    public function it_shows_the_first_news_image_above_the_body_and_the_rest_below_it(): void
+    {
+        Page::factory()->template(PageTemplate::News)->create(['slug' => 'news']);
+        NewsPost::factory()->create([
+            'body' => 'Join us at midnight.',
+            'images' => ['news/lead.jpg', 'news/two.jpg', 'news/three.jpg'],
+        ]);
+
+        $this->get('/news/')
+            ->assertOk()
+            ->assertSeeInOrder([
+                Storage::disk('public')->url('news/lead.jpg'),
+                'Join us at midnight.',
+                Storage::disk('public')->url('news/two.jpg'),
+                Storage::disk('public')->url('news/three.jpg'),
+            ], escape: false);
+    }
+
+    #[Test]
     public function it_shows_an_empty_state_when_there_are_no_news_posts(): void
     {
         Page::factory()->template(PageTemplate::News)->create(['slug' => 'news']);
