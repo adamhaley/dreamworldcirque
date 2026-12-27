@@ -53,10 +53,17 @@ class NewsPost extends Model
         $html = (string) Str::markdown($this->body ?? '', ['html_input' => 'escape', 'allow_unsafe_links' => false], $extensions);
         $images = $this->displayableImages();
 
-        $html = preg_replace_callback('/<p>\s*\[\[photo_(\d+)\]\]\s*<\/p>/', function (array $match) use ($images): string {
-            $image = $images[(int) $match[1] - 1] ?? null;
+        // A paragraph of nothing but tags becomes one row of photos per line.
+        $html = preg_replace_callback('/<p>((?:\s*\[\[photo_\d+\]\])+)\s*<\/p>/', function (array $match) use ($images): string {
+            return collect(explode("\n", $match[1]))
+                ->map(function (string $line) use ($images): string {
+                    preg_match_all(self::PHOTO_TAG, $line, $numbers);
+                    $row = array_filter(array_map(fn (string $number): ?string => $images[(int) $number - 1] ?? null, $numbers[1]));
 
-            return $image === null ? '' : '<figure class="news-post-figure">'.$this->imageTag($image).'</figure>';
+                    return $row === [] ? '' : '<figure class="news-post-figure" data-count="'.count($row).'">'
+                        .implode('', array_map($this->imageTag(...), $row)).'</figure>';
+                })
+                ->implode('');
         }, $html);
 
         return preg_replace_callback(self::PHOTO_TAG, function (array $match) use ($images): string {

@@ -79,9 +79,38 @@ class NewsPostTest extends TestCase
         $post = NewsPost::factory()->make(['body' => "Intro.\n\n[[photo_2]]\n\nOutro.", 'images' => ['one.jpg', 'two.jpg']]);
 
         $this->assertStringContainsString(
-            '<figure class="news-post-figure"><img src="'.Storage::disk('public')->url('two.jpg').'"',
+            '<figure class="news-post-figure" data-count="1"><img src="'.Storage::disk('public')->url('two.jpg').'"',
             $post->bodyHtml(),
         );
+    }
+
+    #[Test]
+    public function it_puts_photos_tagged_on_the_same_line_in_one_row(): void
+    {
+        $post = NewsPost::factory()->make(['body' => '[[photo_2]] [[photo_3]]', 'images' => ['one.jpg', 'two.jpg', 'three.jpg']]);
+
+        $this->assertSame(1, substr_count($post->bodyHtml(), '<figure class="news-post-figure" data-count="2">'));
+    }
+
+    #[Test]
+    public function it_gives_each_line_of_tags_its_own_row(): void
+    {
+        $post = NewsPost::factory()->make(['body' => "[[photo_1]]\n[[photo_2]] [[photo_3]]", 'images' => ['one.jpg', 'two.jpg', 'three.jpg']]);
+
+        $html = $post->bodyHtml();
+
+        $this->assertSame(
+            [1, 1],
+            [substr_count($html, 'data-count="1"'), substr_count($html, 'data-count="2"')],
+        );
+    }
+
+    #[Test]
+    public function it_sizes_a_row_by_the_photos_that_exist(): void
+    {
+        $post = NewsPost::factory()->make(['body' => '[[photo_2]] [[photo_9]]', 'images' => ['one.jpg', 'two.jpg']]);
+
+        $this->assertStringContainsString('<figure class="news-post-figure" data-count="1">', $post->bodyHtml());
     }
 
     #[Test]

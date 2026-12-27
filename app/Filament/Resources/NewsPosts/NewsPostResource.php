@@ -36,7 +36,7 @@ class NewsPostResource extends Resource
                 ->label('Publish date')
                 ->helperText('Leave empty to keep this post as a draft.'),
             MarkdownEditor::make('body')
-                ->helperText('To place a photo in the text, put [[photo_2]] on its own line (numbers follow the order of the images below). Photo 1 shows above the text and the rest in a strip below, unless you place them.'),
+                ->helperText('To place a photo in the text, put [[photo_2]] on its own line (numbers follow the order of the images below). Tags on the same line, like [[photo_2]] [[photo_3]], sit side by side. Photo 1 shows above the text and the rest in a strip below, unless you place them.'),
             Toggle::make('open_links_in_new_tab')
                 ->label('Open links in a new tab')
                 ->helperText('When on, every link in the body opens in a new browser tab.')
