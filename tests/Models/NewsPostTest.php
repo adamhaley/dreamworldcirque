@@ -3,6 +3,7 @@
 namespace Tests\Models;
 
 use App\Models\NewsPost;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -62,6 +63,78 @@ class NewsPostTest extends TestCase
         ]);
 
         $this->assertStringNotContainsString('target=', $post->bodyHtml());
+    }
+
+    #[Test]
+    public function it_leads_with_the_first_image_and_strips_the_rest_when_no_photos_are_placed(): void
+    {
+        $post = NewsPost::factory()->make(['body' => 'No tags here.', 'images' => ['one.jpg', 'two.jpg', 'three.jpg']]);
+
+        $this->assertSame(['one.jpg', ['two.jpg', 'three.jpg']], [$post->leadImage(), $post->stripImages()]);
+    }
+
+    #[Test]
+    public function it_places_a_tagged_photo_in_the_body(): void
+    {
+        $post = NewsPost::factory()->make(['body' => "Intro.\n\n[[photo_2]]\n\nOutro.", 'images' => ['one.jpg', 'two.jpg']]);
+
+        $this->assertStringContainsString(
+            '<figure class="news-post-figure" data-count="1"><img src="'.Storage::disk('public')->url('two.jpg').'"',
+            $post->bodyHtml(),
+        );
+    }
+
+    #[Test]
+    public function it_puts_photos_tagged_on_the_same_line_in_one_row(): void
+    {
+        $post = NewsPost::factory()->make(['body' => '[[photo_2]] [[photo_3]]', 'images' => ['one.jpg', 'two.jpg', 'three.jpg']]);
+
+        $this->assertSame(1, substr_count($post->bodyHtml(), '<figure class="news-post-figure" data-count="2">'));
+    }
+
+    #[Test]
+    public function it_gives_each_line_of_tags_its_own_row(): void
+    {
+        $post = NewsPost::factory()->make(['body' => "[[photo_1]]\n[[photo_2]] [[photo_3]]", 'images' => ['one.jpg', 'two.jpg', 'three.jpg']]);
+
+        $html = $post->bodyHtml();
+
+        $this->assertSame(
+            [1, 1],
+            [substr_count($html, 'data-count="1"'), substr_count($html, 'data-count="2"')],
+        );
+    }
+
+    #[Test]
+    public function it_sizes_a_row_by_the_photos_that_exist(): void
+    {
+        $post = NewsPost::factory()->make(['body' => '[[photo_2]] [[photo_9]]', 'images' => ['one.jpg', 'two.jpg']]);
+
+        $this->assertStringContainsString('<figure class="news-post-figure" data-count="1">', $post->bodyHtml());
+    }
+
+    #[Test]
+    public function it_leaves_placed_photos_out_of_the_strip(): void
+    {
+        $post = NewsPost::factory()->make(['body' => '[[photo_2]]', 'images' => ['one.jpg', 'two.jpg', 'three.jpg']]);
+
+        $this->assertSame(['three.jpg'], $post->stripImages());
+    }
+
+    #[Test]
+    public function it_has_no_lead_image_when_the_first_photo_is_placed(): void
+    {
+        $post = NewsPost::factory()->make(['body' => '[[photo_1]]', 'images' => ['one.jpg', 'two.jpg']]);
+
+        $this->assertNull($post->leadImage());
+    }
+
+    #[Test]
+    public function it_drops_tags_for_photos_that_do_not_exist(): void
+    {
+        $post = NewsPost::factory()->make(['body' => "Hello.\n\n[[photo_7]]", 'images' => ['one.jpg']]);
+
+        $this->assertStringNotContainsString('photo_7', $post->bodyHtml());
     }
 
     #[Test]

@@ -2574,6 +2574,44 @@ a.chat-option {
   padding-left: 1.5rem;
 }
 
+.news-post-figure {
+  display: grid;
+  margin: 1.5rem 0;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.news-post-figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.news-post-figure[data-count="1"] {
+  grid-template-columns: 1fr;
+}
+
+.news-post-figure[data-count="1"] img {
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.news-post-figure[data-count="3"] img:last-child {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 40rem) {
+  .news-post-figure[data-count="3"] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .news-post-figure[data-count="3"] img:last-child {
+    grid-column: auto;
+  }
+}
+
 .news-post-body a {
   color: var(--color-accent);
   text-decoration: underline;
