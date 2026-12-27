@@ -2574,6 +2574,16 @@ a.chat-option {
   padding-left: 1.5rem;
 }
 
+.news-post-figure {
+  margin: 1.5rem 0;
+}
+
+.news-post-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .news-post-body a {
   color: var(--color-accent);
   text-decoration: underline;

@@ -35,7 +35,8 @@ class NewsPostResource extends Resource
             DateTimePicker::make('published_at')
                 ->label('Publish date')
                 ->helperText('Leave empty to keep this post as a draft.'),
-            MarkdownEditor::make('body'),
+            MarkdownEditor::make('body')
+                ->helperText('To place a photo in the text, put [[photo_2]] on its own line (numbers follow the order of the images below). Photo 1 shows above the text and the rest in a strip below, unless you place them.'),
             Toggle::make('open_links_in_new_tab')
                 ->label('Open links in a new tab')
                 ->helperText('When on, every link in the body opens in a new browser tab.')
@@ -44,7 +45,7 @@ class NewsPostResource extends Resource
                 ->image()
                 ->multiple()
                 ->reorderable()
-                ->maxFiles(5)
+                ->maxFiles(NewsPost::MAX_IMAGES)
                 ->disk('public')
                 ->directory('news-posts')
                 ->visibility('public'),
