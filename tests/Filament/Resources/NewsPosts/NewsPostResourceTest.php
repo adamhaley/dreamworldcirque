@@ -16,6 +16,12 @@ use Tests\TestCase;
 class NewsPostResourceTest extends TestCase
 {
     #[Test]
+    public function it_appears_in_the_site_navigation_group(): void
+    {
+        $this->assertSame('Site', NewsPostResource::getNavigationGroup());
+    }
+
+    #[Test]
     public function it_lists_records_for_editors(): void
     {
         $this->actingAs(User::factory()->create());
